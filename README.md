@@ -85,15 +85,6 @@ O Conselho convocou os maiores heróis do reino, mas um a um eles partiram e nã
 
 ---
 
-## 🧠 Conceitos de POO Aplicados
-
-- **Abstração e Herança:** Hierarquias `Personagem → Heroi → {Guerreiro, Mago, Arqueiro, Algoz}`, `Personagem → Inimigo → Chefe` e `Item → {Equipamento, PocaoDeCura, PocaoDeMana}`.
-- **Polimorfismo Dinâmico e Estático:** Sobrescrita de `atacar`, `ataqueEspecial`, `usar` e `status`, além de sobrecargas de métodos e construtores em `RPG.geradorInimigo`, `Inimigo`, `Inventario.adicionarItem`, `PocaoDeCura` e `PocaoDeMana`.
-- **Encapsulamento:** Atributos protegidos/privados com exposição controlada e listas somente leitura (`Collections.unmodifiableList`).
-- **Tratamento de Exceções:** Exceções customizadas no pacote `excecoes` para regras de negócio do jogo.
-
----
-
 ## 🚀 Como Executar
 
 ### Pré-requisitos
