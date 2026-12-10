@@ -22,6 +22,10 @@ public class Chefe extends Inimigo {
         return titulo;
     }
 
+    public String pegarFalaIntro() {
+        return falaIntro;
+    }
+
     public void anunciarChegada() {
         System.out.println("\n=========================================");
         System.out.println("  CHEFE: " + nome + ", " + titulo);

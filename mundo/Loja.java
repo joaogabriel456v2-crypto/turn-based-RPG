@@ -9,6 +9,7 @@ import jogo.Entrada;
 import personagens.Heroi;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
@@ -30,6 +31,32 @@ public class Loja {
 
     public String pegarNome() {
         return nome;
+    }
+
+    public List<Item> pegarEstoque() {
+        return Collections.unmodifiableList(estoque);
+    }
+
+    /**
+     * Compra um item pelo índice (0-based) validando ouro e removendo equipamentos únicos.
+     */
+    public Item comprarItem(Heroi heroi, int indice) throws OuroInsuficienteException {
+        Item item = estoque.get(indice);
+        heroi.gastarOuro(item.pegarValor());
+        if (item instanceof Equipamento) {
+            estoque.remove(item);
+        }
+        return item;
+    }
+
+    /**
+     * Vende um item do inventário do herói por 50% do valor.
+     */
+    public int venderItem(Heroi heroi, Item item) {
+        int valorVenda = Math.max(4, item.pegarValor() / 2);
+        heroi.pegarInventario().removerItem(item);
+        heroi.ganharOuro(valorVenda);
+        return valorVenda;
     }
 
     public void abrirLoja(Heroi heroi, Scanner scanner) {

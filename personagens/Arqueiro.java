@@ -7,19 +7,19 @@ public class Arqueiro extends Heroi {
     private boolean mirando;
 
     public Arqueiro(String nome) {
-        super(nome, 80, 19, 16);
+        super(nome, 72, 13, 14);
         this.mirando = false;
     }
 
     public void mirar() {
         mirando = true;
-        System.out.println(nome + " está mirando com precisão... O próximo ataque causará dano triplo!");
+        System.out.println(nome + " está mirando com precisão... O próximo ataque causará 2,2x de dano!");
     }
 
     @Override
     public void atacar(Personagem alvo) {
         if (mirando) {
-            int danoCarregado = dano * 3;
+            int danoCarregado = (int) (dano * 2.2);
             alvo.receberDano(danoCarregado);
             mirando = false;
             System.out.println(nome + " disparou uma FLECHA CERTEIRA em " + alvo.pegarNome()
@@ -57,6 +57,6 @@ public class Arqueiro extends Heroi {
 
     @Override
     public String pegarNomeEspecial() {
-        return mirando ? "Mirar (Já carregado!)" : "Mirar (Próximo ataque 3x)";
+        return mirando ? "Mirar (Já carregado!)" : "Mirar (Próximo ataque 2.2x)";
     }
 }

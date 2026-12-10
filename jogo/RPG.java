@@ -48,14 +48,14 @@ public class RPG {
      */
     public static Inimigo geradorInimigo(List<Inimigo> inimigos, int nivelHeroi) {
         Inimigo base = geradorInimigo(inimigos);
-        int bonusEscala = Math.max(0, nivelHeroi - 1);
+        int bonusEscala = Math.min(4, Math.max(0, nivelHeroi - 1));
         return new Inimigo(
                 base.pegarNome(),
-                base.pegarVida() + bonusEscala * 6,
-                base.pegarDano() + bonusEscala * 2,
+                base.pegarVida() + bonusEscala * 4,
+                base.pegarDano() + bonusEscala,
                 base.pegarVelocidade() + (bonusEscala / 2),
-                base.pegarXpConcebido() + bonusEscala * 2,
-                base.pegarOuroRecompensa() + bonusEscala * 4
+                base.pegarXpConcebido() + bonusEscala,
+                base.pegarOuroRecompensa() + bonusEscala
         );
     }
 
@@ -219,11 +219,16 @@ public class RPG {
         System.out.println("\nEscolha uma classe:");
         System.out.println("(1) Guerreiro - Alta vida e dano crescente com Fúria");
         System.out.println("(2) Mago      - Alto dano mágico com Bola de Fogo e Mana");
-        System.out.println("(3) Arqueiro  - Ágil, pode Mirar para triplicar o próximo disparo");
+        System.out.println("(3) Arqueiro  - Ágil, pode Mirar para potencializar o próximo disparo");
         System.out.println("(4) Algoz     - Veloz, desfere rajadas de Golpes Múltiplos");
         System.out.print("Classe: ");
 
         int escolhaClasse = Entrada.lerInteiro(scanner, 1, 4);
+        Heroi heroi = criarHeroiPorClasse(nomeHeroi, escolhaClasse);
+        return heroi;
+    }
+
+    public static Heroi criarHeroiPorClasse(String nomeHeroi, int escolhaClasse) {
         Heroi heroi = switch (escolhaClasse) {
             case 1 -> new Guerreiro(nomeHeroi);
             case 2 -> new Mago(nomeHeroi);
@@ -233,11 +238,28 @@ public class RPG {
         };
 
         // Todo herói começa com uma poção básica para aprender a usar o inventário
-        heroi.pegarInventario().adicionarItem(new PocaoDeCura(25, 45, "Poção Pequena"), true);
+        heroi.pegarInventario().adicionarItem(new PocaoDeCura(35, 45, "Poção Pequena"), true);
         if (heroi instanceof Mago) {
-            heroi.pegarInventario().adicionarItem(new PocaoDeMana(30, 40, "Poção de Mana"), true);
+            heroi.pegarInventario().adicionarItem(new PocaoDeMana(40, 45, "Poção de Mana"), true);
         }
         return heroi;
+    }
+
+    public static Equipamento criarArmaInicial(Heroi heroi) {
+        return switch (heroi.pegarNomeClasse()) {
+            case "Guerreiro" -> new Equipamento(15, "Espada Enferrujada",
+                    "Uma espada simples oxidada pelo tempo, mas ainda corta.", 0, 4, 0, "Guerreiro");
+            case "Mago" -> new Equipamento(15, "Cajado Podre",
+                    "Um cajado desgastado, mas que ainda canaliza magia.", 0, 4, 1, "Mago");
+            case "Arqueiro" -> new Equipamento(15, "Arco Velho",
+                    "Um arco antigo cuja corda ainda tem tensão.", 0, 3, 2, "Arqueiro");
+            default -> new Equipamento(15, "Adaga Enferrujada",
+                    "Uma adaga gasta, mas ainda com fio letal.", 0, 3, 2, "Algoz");
+        };
+    }
+
+    public static Inimigo criarLoboInicial() {
+        return new Inimigo("Lobo Sombrio", 48, 14, 12, 14, 10);
     }
 
     private void cenaInicial(Heroi heroi, Scanner scanner) {
@@ -269,16 +291,7 @@ public class RPG {
 
         int escolha = Entrada.lerInteiro(scanner, 1, 2);
         if (escolha == 1) {
-            Equipamento armaInicial = switch (heroi.pegarNomeClasse()) {
-                case "Guerreiro" -> new Equipamento(15, "Espada Enferrujada",
-                        "Uma espada simples oxidada pelo tempo, mas ainda corta.", 0, 6, 2, "Guerreiro");
-                case "Mago" -> new Equipamento(15, "Cajado Podre",
-                        "Um cajado desgastado, mas que ainda canaliza magia.", 0, 7, 1, "Mago");
-                case "Arqueiro" -> new Equipamento(15, "Arco Velho",
-                        "Um arco antigo cuja corda ainda tem tensão.", 0, 5, 4, "Arqueiro");
-                default -> new Equipamento(15, "Adaga Enferrujada",
-                        "Uma adaga gasta, mas ainda com fio letal.", 0, 7, 2, "Algoz");
-            };
+            Equipamento armaInicial = criarArmaInicial(heroi);
             System.out.println("-> Você pega " + armaInicial.pegarNome() + " e presta silêncio ao antigo herói.");
             armaInicial.usar(heroi);
         } else {
@@ -286,115 +299,124 @@ public class RPG {
         }
 
         System.out.println("\nDe repente, um rosnado ecoa atrás da árvore — um monstro surge para testar sua força!");
-        Inimigo primeiroMonstro = new Inimigo("Lobo Sombrio", 42, 12, 11, 16, 25);
-        luta(heroi, primeiroMonstro, scanner);
+        luta(heroi, criarLoboInicial(), scanner);
     }
 
-    private List<Regiao> criarRegioes() {
+    public static List<Regiao> criarRegioes() {
         List<Regiao> regioes = new ArrayList<>();
 
         // --- Região 1: Estrada das Sombras -> Vila de Solária ---
         Loja mercadoSolaria = new Loja("Mercado de Solária");
-        mercadoSolaria.adicionarItem(new PocaoDeCura(25, 50, "Poção Pequena"));
-        mercadoSolaria.adicionarItem(new PocaoDeMana(30, 45, "Poção de Mana"));
-        mercadoSolaria.adicionarItem(new Equipamento(55, "Espada de Ferro", "Lâmina bem forjada de Solária.", 10, 12, 3, "Guerreiro"));
-        mercadoSolaria.adicionarItem(new Equipamento(55, "Cajado de Carvalho", "Canaliza feitiços com firmeza.", 5, 13, 2, "Mago"));
-        mercadoSolaria.adicionarItem(new Equipamento(55, "Arco de Caçador", "Preciso e leve.", 5, 11, 6, "Arqueiro"));
-        mercadoSolaria.adicionarItem(new Equipamento(55, "Adaga de Aço", "Rápida e mortal.", 5, 12, 5, "Algoz"));
+        mercadoSolaria.adicionarItem(new PocaoDeCura(35, 45, "Poção Pequena"));
+        mercadoSolaria.adicionarItem(new PocaoDeMana(40, 45, "Poção de Mana"));
+        mercadoSolaria.adicionarItem(new Equipamento(110, "Espada de Ferro", "Lâmina bem forjada de Solária.", 8, 9, 2, "Guerreiro"));
+        mercadoSolaria.adicionarItem(new Equipamento(110, "Cajado de Carvalho", "Canaliza feitiços com firmeza.", 5, 10, 2, "Mago"));
+        mercadoSolaria.adicionarItem(new Equipamento(110, "Arco de Caçador", "Preciso e leve.", 5, 8, 4, "Arqueiro"));
+        mercadoSolaria.adicionarItem(new Equipamento(110, "Adaga de Aço", "Rápida e mortal.", 5, 9, 4, "Algoz"));
 
         Cidade solaria = new Cidade(
                 "Vila de Solária",
                 "Uma vila agrícola cercada por paliçadas derrubadas.",
                 new Chefe("Krag", "o Capitão Goblin",
                         "Nenhum viajante passa por Solária enquanto eu mandar aqui!",
-                        "Machadada Esmagadora", 115, 18, 12, 32, 65),
+                        "Machadada Esmagadora", 185, 24, 13, 45, 35),
                 "Os aldeões saem das casas chorando de alívio! As barracas do mercado e a estalagem voltam a abrir.",
                 "Antes da luz apagar, vimos o mago da expedição anterior seguir rumo ao Pântano Cinzento... Cuidado com a feiticeira que tomou o porto!",
-                45,
+                35,
                 mercadoSolaria
         );
 
-        Regiao r1 = new Regiao("Estrada das Sombras", "Trilha tomada por criaturas menores desde o apagão da Torre.", 1, solaria);
-        r1.adicionarInimigo(new Inimigo("Goblin Saqueador", 48, 15, 13, 10, 18));
-        r1.adicionarInimigo(new Inimigo("Lagarto das Pedras", 42, 18, 16, 10, 20));
-        r1.adicionarInimigo(new Inimigo("Zumbi Errante", 60, 13, 9, 9, 16));
+        Regiao r1 = new Regiao("Estrada das Sombras", "Trilha tomada por criaturas menores desde o apagão da Torre.", 2, solaria);
+        r1.adicionarInimigo(new Inimigo("Goblin Saqueador", 52, 16, 13, 10, 8));
+        r1.adicionarInimigo(new Inimigo("Lagarto das Pedras", 46, 19, 16, 11, 9));
+        r1.adicionarInimigo(new Inimigo("Zumbi Errante", 68, 15, 9, 11, 7));
         regioes.add(r1);
 
         // --- Região 2: Pântano Cinzento -> Porto Cinzento ---
         Loja mercadoPorto = new Loja("Mercado de Porto Cinzento");
-        mercadoPorto.adicionarItem(new PocaoDeCura(55, 100, "Poção Grande"));
-        mercadoPorto.adicionarItem(new PocaoDeMana(60, 80, "Elixir de Mana"));
-        mercadoPorto.adicionarItem(new Equipamento(120, "Montante Rúnico", "Espada pesada gravada com runas.", 25, 22, 4, "Guerreiro"));
-        mercadoPorto.adicionarItem(new Equipamento(120, "Cajado de Safira", "Amplifica intensamente a Bola de Fogo.", 15, 24, 4, "Mago"));
-        mercadoPorto.adicionarItem(new Equipamento(120, "Arco Élfico", "Disparos silenciosos e letais.", 15, 20, 9, "Arqueiro"));
-        mercadoPorto.adicionarItem(new Equipamento(120, "Lâminas Gêmeas", "Feitas para ataques em sequência.", 15, 22, 8, "Algoz"));
+        mercadoPorto.adicionarItem(new PocaoDeCura(85, 95, "Poção Grande"));
+        mercadoPorto.adicionarItem(new PocaoDeMana(80, 80, "Elixir de Mana"));
+        mercadoPorto.adicionarItem(new Equipamento(230, "Montante Rúnico", "Espada pesada gravada com runas.", 18, 16, 3, "Guerreiro"));
+        mercadoPorto.adicionarItem(new Equipamento(230, "Cajado de Safira", "Amplifica intensamente a Bola de Fogo.", 12, 18, 3, "Mago"));
+        mercadoPorto.adicionarItem(new Equipamento(230, "Arco Élfico", "Disparos silenciosos e letais.", 12, 15, 7, "Arqueiro"));
+        mercadoPorto.adicionarItem(new Equipamento(230, "Lâminas Gêmeas", "Feitas para ataques em sequência.", 12, 16, 7, "Algoz"));
 
         Cidade porto = new Cidade(
                 "Porto Cinzento",
                 "Um porto enevoado onde os navios de suprimento estão bloqueados.",
                 new Chefe("Vespera", "a Feiticeira do Pântano",
                         "A névoa consome os tolos que tentam cruzar meu domínio!",
-                        "Chuva Ácida", 180, 26, 15, 60, 120),
+                        "Chuva Ácida", 300, 35, 16, 85, 60),
                 "A névoa roxa se dissipa do cais! Os marinheiros e comerciantes celebram sua coragem.",
                 "O General Vorlag selou a ponte no Bastião de Pedra. Apenas derrotando-o você conseguirá chegar à Torre de Cristal!",
-                80,
+                60,
                 mercadoPorto
         );
 
-        Regiao r2 = new Regiao("Pântano Cinzento", "Terras alagadas infestadas por espectros e feras corrompidas.", 3, porto);
-        r2.adicionarInimigo(new Inimigo("Espectro do Pântano", 75, 22, 16, 18, 32));
-        r2.adicionarInimigo(new Inimigo("Javali Corrompido", 95, 20, 12, 18, 30));
-        r2.adicionarInimigo(new Inimigo("Bandido Renegado", 80, 24, 15, 20, 38));
+        Regiao r2 = new Regiao("Pântano Cinzento", "Terras alagadas infestadas por espectros e feras corrompidas.", 4, porto);
+        r2.adicionarInimigo(new Inimigo("Espectro do Pântano", 95, 27, 17, 20, 16));
+        r2.adicionarInimigo(new Inimigo("Javali Corrompido", 125, 25, 13, 22, 15));
+        r2.adicionarInimigo(new Inimigo("Bandido Renegado", 105, 29, 16, 24, 22));
         regioes.add(r2);
 
         // --- Região 3: Ruínas de Ferro -> Bastião de Pedra ---
         Loja mercadoBastiao = new Loja("Forja do Bastião de Pedra");
-        mercadoBastiao.adicionarItem(new PocaoDeCura(95, 180, "Poção Suprema"));
-        mercadoBastiao.adicionarItem(new PocaoDeMana(90, 120, "Elixir Arcano"));
-        mercadoBastiao.adicionarItem(new Equipamento(210, "Espada Solar de Eldrath", "Relíquia forjada pelos primeiros reis.", 45, 36, 6, "Guerreiro"));
-        mercadoBastiao.adicionarItem(new Equipamento(210, "Cajado da Torre", "Pulsa com a luz original do farol.", 25, 40, 6, "Mago"));
-        mercadoBastiao.adicionarItem(new Equipamento(210, "Arco Tempestade", "Suas flechas cortam o vento como raios.", 25, 34, 14, "Arqueiro"));
-        mercadoBastiao.adicionarItem(new Equipamento(210, "Presa das Sombras", "Adaga lendária das antigas guildas.", 25, 36, 13, "Algoz"));
+        mercadoBastiao.adicionarItem(new PocaoDeCura(150, 170, "Poção Suprema"));
+        mercadoBastiao.adicionarItem(new PocaoDeMana(135, 120, "Elixir Arcano"));
+        mercadoBastiao.adicionarItem(new Equipamento(420, "Espada Solar de Eldrath", "Relíquia forjada pelos primeiros reis.", 35, 26, 5, "Guerreiro"));
+        mercadoBastiao.adicionarItem(new Equipamento(420, "Cajado da Torre", "Pulsa com a luz original do farol.", 20, 29, 5, "Mago"));
+        mercadoBastiao.adicionarItem(new Equipamento(420, "Arco Tempestade", "Suas flechas cortam o vento como raios.", 20, 24, 11, "Arqueiro"));
+        mercadoBastiao.adicionarItem(new Equipamento(420, "Presa das Sombras", "Adaga lendária das antigas guildas.", 20, 26, 10, "Algoz"));
 
         Cidade bastiao = new Cidade(
                 "Bastião de Pedra",
                 "A última fortaleza antes da ponte para a Torre de Cristal.",
                 new Chefe("General Vorlag", "o Guardião da Ponte",
                         "Muitos heróis caíram diante do meu escudo. Você não será exceção!",
-                        "Investida Titânica", 260, 34, 17, 100, 200),
+                        "Investida Titânica", 450, 48, 19, 140, 95),
                 "Os portões da fortaleza se abrem e o caminho até a Torre de Cristal finalmente está livre!",
                 "Lá no alto da Torre está Malakor, o Devorador da Luz. Descanse e equipe-se bem antes de subir!",
-                130,
+                95,
                 mercadoBastiao
         );
 
-        Regiao r3 = new Regiao("Ruínas de Ferro", "Antigo campo de batalha tomado por sentinelas sombrias.", 5, bastiao);
-        r3.adicionarInimigo(new Inimigo("Cavaleiro Esqueleto", 115, 30, 15, 30, 50));
-        r3.adicionarInimigo(new Inimigo("Gárgula de Obsidiana", 130, 28, 17, 32, 55));
-        r3.adicionarInimigo(new Inimigo("Caçador Sombrio", 105, 34, 21, 34, 60));
+        Regiao r3 = new Regiao("Ruínas de Ferro", "Antigo campo de batalha tomado por sentinelas sombrias.", 6, bastiao);
+        r3.adicionarInimigo(new Inimigo("Cavaleiro Esqueleto", 155, 38, 16, 36, 28));
+        r3.adicionarInimigo(new Inimigo("Gárgula de Obsidiana", 180, 36, 18, 40, 30));
+        r3.adicionarInimigo(new Inimigo("Caçador Sombrio", 140, 43, 22, 42, 34));
         regioes.add(r3);
 
         return regioes;
     }
 
-    private Loja criarMercadorItinerante(Heroi heroi) {
+    public static Loja criarMercadorItinerante(Heroi heroi) {
         Loja itinerante = new Loja("Bram, o Mercador Itinerante");
-        itinerante.adicionarItem(new PocaoDeCura(20, 50, "Poção Pequena (Promoção)"));
-        itinerante.adicionarItem(new PocaoDeCura(50, 100, "Poção Grande"));
-        itinerante.adicionarItem(new PocaoDeMana(25, 45, "Poção de Mana"));
+        itinerante.adicionarItem(new PocaoDeCura(30, 45, "Poção Pequena (Promoção)"));
+        itinerante.adicionarItem(new PocaoDeCura(75, 95, "Poção Grande"));
+        itinerante.adicionarItem(new PocaoDeMana(35, 45, "Poção de Mana"));
 
         // Oferece uma arma especial compatível com a classe do herói
         Equipamento reliquia = switch (heroi.pegarNomeClasse()) {
-            case "Guerreiro" -> new Equipamento(85, "Machado do Viajante", "Pesado e confiável.", 15, 17, 2, "Guerreiro");
-            case "Mago" -> new Equipamento(85, "Orbe Errante", "Foco arcano raro.", 10, 18, 4, "Mago");
-            case "Arqueiro" -> new Equipamento(85, "Besta Composta", "Disparo de alto impacto.", 10, 16, 7, "Arqueiro");
-            default -> new Equipamento(85, "Katar Sombrio", "Lâmina exótica de mercenário.", 10, 17, 7, "Algoz");
+            case "Guerreiro" -> new Equipamento(150, "Machado do Viajante", "Pesado e confiável.", 12, 13, 2, "Guerreiro");
+            case "Mago" -> new Equipamento(150, "Orbe Errante", "Foco arcano raro.", 8, 14, 3, "Mago");
+            case "Arqueiro" -> new Equipamento(150, "Besta Composta", "Disparo de alto impacto.", 8, 12, 5, "Arqueiro");
+            default -> new Equipamento(150, "Katar Sombrio", "Lâmina exótica de mercenário.", 8, 13, 5, "Algoz");
         };
         itinerante.adicionarItem(reliquia);
         return itinerante;
     }
 
-    private void tratarDerrota(Heroi heroi, List<Regiao> regioes) {
+    public static Chefe criarChefeFinal() {
+        return new Chefe(
+                "Malakor",
+                "o Devorador da Luz",
+                "A luz de Eldrath agora pertence às sombras. Ninguém sairá daqui vivo!",
+                "Eclipse Absoluto",
+                650, 58, 21, 300, 250
+        );
+    }
+
+    public static void tratarDerrota(Heroi heroi, List<Regiao> regioes) {
         Cidade ultimoPortoSeguro = null;
         for (Regiao r : regioes) {
             if (r.pegarCidade().estaLibertada()) {
@@ -519,13 +541,7 @@ public class RPG {
                                 + regioes.size() + " cidades primeiro (" + cidadesLibertadas + "/" + regioes.size() + ").");
                     } else {
                         System.out.println("\nVocê sobe os degraus da imponente Torre de Cristal...");
-                        Chefe chefeFinal = new Chefe(
-                                "Malakor",
-                                "o Devorador da Luz",
-                                "A luz de Eldrath agora pertence às sombras. Ninguém sairá daqui vivo!",
-                                "Eclipse Absoluto",
-                                360, 42, 18, 200, 500
-                        );
+                        Chefe chefeFinal = criarChefeFinal();
                         ResultadoBatalha res = luta(heroi, chefeFinal, scanner);
                         if (res == ResultadoBatalha.VITORIA) {
                             exibirFinalVitoria(heroi);

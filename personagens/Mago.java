@@ -9,16 +9,16 @@ public class Mago extends Heroi {
     private int manaMaxima;
 
     public Mago(String nome) {
-        super(nome, 70, 24, 11);
-        this.manaMaxima = 100;
+        super(nome, 62, 16, 10);
+        this.manaMaxima = 90;
         this.mana = manaMaxima;
     }
 
     @Override
     public void atacar(Personagem alvo) {
         super.atacar(alvo);
-        recuperarMana(15);
-        System.out.println(nome + " canalizou energia arcana (+15 Mana | Atual: " + mana + "/" + manaMaxima + ").");
+        recuperarMana(12);
+        System.out.println(nome + " canalizou energia arcana (+12 Mana | Atual: " + mana + "/" + manaMaxima + ").");
     }
 
     @Override
@@ -33,7 +33,7 @@ public class Mago extends Heroi {
 
     public void bolaDeFogo(Personagem alvo) {
         if (mana >= CUSTO_BOLA_DE_FOGO) {
-            int danoEspecial = (int) (dano * 1.75);
+            int danoEspecial = (int) (dano * 1.55);
             alvo.receberDano(danoEspecial);
             mana -= CUSTO_BOLA_DE_FOGO;
             System.out.println(nome + " lançou BOLA DE FOGO em " + alvo.pegarNome()

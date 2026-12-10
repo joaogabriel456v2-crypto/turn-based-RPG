@@ -10,7 +10,7 @@ public class Algoz extends Heroi {
     private int recargaEspecial;
 
     public Algoz(String nome) {
-        super(nome, 85, 18, 20);
+        super(nome, 76, 12, 18);
         this.recargaEspecial = 0;
     }
 
@@ -26,10 +26,10 @@ public class Algoz extends Heroi {
 
     public void golpesMultiplos(Personagem alvo) {
         int golpes = RANDOM.nextInt(2, 4); // 2 ou 3 golpes
-        int danoPorGolpe = Math.max(1, (int) (dano * 0.70));
+        int danoPorGolpe = Math.max(1, (int) (dano * 0.55));
         int danoTotal = danoPorGolpe * golpes;
         alvo.receberDano(danoTotal);
-        recargaEspecial = 2;
+        recargaEspecial = 3;
         System.out.println(nome + " golpeou " + alvo.pegarNome() + " " + golpes
                 + "x rapidamente, causando " + danoTotal + " de dano total!");
     }

@@ -7,12 +7,12 @@ public class Guerreiro extends Heroi {
     private int recargaEspecial;
 
     public Guerreiro(String nome) {
-        super(nome, 110, 20, 12);
+        super(nome, 100, 14, 10);
         this.recargaEspecial = 0;
     }
 
     private int calcularDanoComFuria() {
-        double multiplicador = 1.0 - ((double) vida / vidaMaxima);
+        double multiplicador = 0.45 * (1.0 - ((double) vida / vidaMaxima));
         int danoBonus = (int) (dano * multiplicador);
         return dano + danoBonus;
     }
@@ -41,9 +41,9 @@ public class Guerreiro extends Heroi {
     @Override
     public void ataqueEspecial(Personagem alvo) {
         int danoBase = calcularDanoComFuria();
-        int danoEspecial = (int) (danoBase * 1.65);
+        int danoEspecial = (int) (danoBase * 1.45);
         alvo.receberDano(danoEspecial);
-        recargaEspecial = 2;
+        recargaEspecial = 3;
         System.out.println(nome + " usou GOLPE SÍSMICO em " + alvo.pegarNome() + " causando " + danoEspecial + " de dano!");
     }
 

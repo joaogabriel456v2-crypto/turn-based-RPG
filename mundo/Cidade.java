@@ -52,6 +52,14 @@ public class Cidade {
         return mercado;
     }
 
+    public String pegarDicaHistoria() {
+        return dicaHistoria;
+    }
+
+    public int pegarRecompensaOuro() {
+        return recompensaOuro;
+    }
+
     public void libertar(Heroi heroi) {
         this.libertada = true;
         heroi.ganharOuro(recompensaOuro);

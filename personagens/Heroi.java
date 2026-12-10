@@ -22,9 +22,9 @@ public abstract class Heroi extends Personagem {
         super(nome, vida, dano, velocidade);
         this.xpAcumulado = 0;
         this.nivel = 1;
-        this.xpProximoNivel = 15;
+        this.xpProximoNivel = 30;
         this.vidaMaxima = vida;
-        this.ouro = 25;
+        this.ouro = 10;
         this.monstrosDerrotados = 0;
         this.inventario = new Inventario();
     }
@@ -69,11 +69,11 @@ public abstract class Heroi extends Personagem {
 
         while (xpAcumulado >= xpProximoNivel) {
             xpAcumulado -= xpProximoNivel;
-            vidaMaxima += Math.max(8, (vidaMaxima * 20) / 100);
-            dano += Math.max(3, (dano * 18) / 100);
-            velocidade += Math.max(1, (velocidade * 12) / 100);
+            vidaMaxima += Math.max(6, (vidaMaxima * 12) / 100);
+            dano += Math.max(2, (dano * 10) / 100);
+            velocidade += Math.max(1, (velocidade * 8) / 100);
             nivel += 1;
-            xpProximoNivel += Math.max(5, (xpProximoNivel * 35) / 100);
+            xpProximoNivel += Math.max(12, (xpProximoNivel * 50) / 100);
         }
 
         if (nivel > nivelAntes) {
